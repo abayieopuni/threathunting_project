@@ -1,0 +1,55 @@
+# Scenario 1 — Devices Accidentally Exposed to the Internet
+
+**Objective:**  
+Investigate whether any virtual machines (VMs) within the shared services cluster (DNS, Domain Services, DHCP, etc.) were mistakenly exposed to the public internet and determine if they were targeted or compromised.
+
+---
+
+## 🧩 1. Background
+
+During a scheduled maintenance review, the security team discovered that one of the lab machines, **`remilab`**, appeared to be marked as **Internet-facing** in the `DeviceInfo` table.  
+The goal of this hunt was to determine:
+
+- Whether exposure persisted over multiple days.  
+- If external threat actors attempted to authenticate remotely.  
+- Whether any of those attempts succeeded.  
+- If legitimate internal user behavior could explain observed logons.
+
+---
+
+## ⚙️ 2. Data Sources Queried
+
+| Source | Description |
+|--------|--------------|
+| **DeviceInfo** | Contains metadata about devices (IP address, OS, exposure state). |
+| **DeviceLogonEvents** | Records of successful and failed logon attempts, including RemoteIP, AccountName, and LogonType. |
+
+---
+
+## 🔍 3. Hypothesis
+
+> *If `remilab` was unintentionally exposed to the Internet, it may have attracted external brute-force login attempts from untrusted IPs.*
+
+---
+
+## 🧮 4. Queries and Results
+
+### 4.1 Identify Internet-facing systems
+DeviceLogonEvents
+| where DeviceName == "remilab"
+| where LogonType has_any("Network", "Interactive", "RemoteInteractive", "Unlock")
+| where ActionType == "LogonFailed"
+| where isnotempty(RemoteIP)
+| summarize Attempts = count() by RemoteIP
+| order by Attempts desc
+
+
+### 4.2 Detect failed remote logons
+
+DeviceLogonEvents
+| where DeviceName == "remilab"
+| where LogonType has_any("Network", "Interactive", "RemoteInteractive", "Unlock")
+| where ActionType == "LogonFailed"
+| where isnotempty(RemoteIP)
+| summarize Attempts = count() by RemoteIP
+| order by Attempts desc
