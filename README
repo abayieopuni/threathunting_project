@@ -1,0 +1,17 @@
+# Threat Hunting Scenarios Project
+
+This repository documents four realistic threat-hunting scenarios designed to simulate SOC analyst investigations.  
+Each scenario follows a consistent structure: preparation → data collection → analysis → investigation → response → documentation → improvement.
+
+## Scenarios
+1. **Devices Accidentally Exposed to the Internet**  
+   Detects misconfigured virtual machines exposed to the internet and investigates brute-force attempts.
+2. (Coming soon) ...
+3. (Coming soon) ...
+4. (Coming soon) ...
+
+## Tools Used
+- Microsoft Defender for Endpoint
+- Microsoft Sentinel (KQL)
+- Splunk
+- MITRE ATT&CK Mapping
